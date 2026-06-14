@@ -8,7 +8,7 @@ import { commandLoader } from "./utils/commandLoader";
  * Initializes the bot client, loads commands and events, and logs in.
  */
 
-(async () => {
+(async () => { 
 
     const client = new BotClient();
     await commandLoader(client);
