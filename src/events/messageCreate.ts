@@ -4,7 +4,7 @@ import { Events, Message } from "discord.js";
 
 export default {
     name: Events.MessageCreate,
-    once: true,
+    once: false,
     async execute(message: Message) {
         console.log(`${message.author.tag} said ${message.content}`);
     },

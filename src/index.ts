@@ -1,4 +1,4 @@
-import { BotClient } from "./client";
+import "dotenv/config";import { BotClient } from "./client";
 import { deployCommands } from "./utils/deployCommands";
 import { eventLoader } from "./utils/eventLoader";
 import { commandLoader } from "./utils/commandLoader";

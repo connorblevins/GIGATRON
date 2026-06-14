@@ -5,7 +5,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuild
 export default {
 
     name: "interactionCreate",
-    on: true,
+    once: false,
     async execute(interaction: any) {
 
         console.log("[interactionCreate] Event fired");
@@ -46,12 +46,15 @@ export default {
                 flags: MessageFlags.Ephemeral
             }).catch((_error: any) => { });
 
-            var guild = interaction.guild as Guild;
-            var member = interaction.member as GuildMember;
-            var channel = interaction.channel as GuildChannel;
-            var errorTime = `<t:${Math.floor(Date.now() / 1000)}:R>`;
+            const guild = interaction.guild as Guild | null;
+            const member = interaction.member as GuildMember | null;
+            const channel = interaction.channel as GuildChannel | null;
+            const errorTime = `<t:${Math.floor(Date.now() / 1000)}:R>`;
 
-            const sendChannel = interaction.client.channels.cache.get(process.env.LOGGING_ID!) as TextChannel;
+            const loggingChannelId = process.env.LOGGING_ID;
+            const sendChannel = loggingChannelId
+                ? interaction.client.channels.cache.get(loggingChannelId) as TextChannel | null
+                : null;
 
             const errorStack = ((error as Error).stack ?? "No stack.").slice(0, 1000);
             const errorMsg = ((error as Error).message ?? "No message.").slice(0, 1000);
@@ -71,29 +74,34 @@ export default {
                 .setLabel("Fetch Error Info")
                 .setStyle(ButtonStyle.Danger);
 
-            const row = new ActionRowBuilder<ButtonBuilder>()
-                .addComponents(
-                    button
-                );
+            const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);
 
-            const message = await sendChannel.send({ embeds: [embed], components: [row] }).catch(() => { }) as Message;
+            if (!sendChannel) {
+                console.warn("[interactionCreate] Logging channel not found. Skipping error log.");
+                return;
+            }
 
-            var time = 300000
+            const message = await sendChannel.send({ embeds: [embed], components: [row] }).catch(() => null) as Message | null;
+            if (!message) {
+                console.warn("[interactionCreate] Failed to send error report message.");
+                return;
+            }
 
+            const time = 300_000;
             const collector = message.createMessageComponentCollector({
                 componentType: ComponentType.Button,
                 time
             });
 
             collector.on('collect', async i => {
-                if (i.customId == "fetch Error: User Info") {
+                if (i.customId === "fetch Error: User Info") {
                     const userEmbed = new EmbedBuilder()
                         .setColor("DarkPurple")
                         .setDescription("The user has triggered a slash command error using one of the commands above.")
-                        .addFields({ name: "Error Guild", value: `\`${guild.name} (${guild.id})\`` })
-                        .addFields({ name: "Error User", value: `\`${member.user.username}(${member.id})\`` })
-                        .addFields({ name: "Error Command Channel", value: `\`${channel.name}(${channel.id})\`` })
-                        .setTimestamp()
+                        .addFields({ name: "Error Guild", value: `\`${guild?.name ?? "Unknown"} (${guild?.id ?? "Unknown"})\`` })
+                        .addFields({ name: "Error User", value: `\`${member?.user.username ?? "Unknown"}(${member?.id ?? "Unknown"})\`` })
+                        .addFields({ name: "Error Command Channel", value: `\`${channel?.name ?? "Unknown"}(${channel?.id ?? "Unknown"})\`` })
+                        .setTimestamp();
 
                     await i.reply({ embeds: [userEmbed], flags: MessageFlags.Ephemeral });
                 }
@@ -102,7 +110,7 @@ export default {
             collector.on('end', async () => {
                 button.setDisabled(true);
                 embed.setFooter({ text: "Error Flag System -- fetch has expired" });
-                await message.edit({ embeds: [embed], components: [row] })
+                await message.edit({ embeds: [embed], components: [row] });
             });
         }
     }

@@ -4,7 +4,7 @@ import { Events, GuildMember, TextChannel, EmbedBuilder, ActionRowBuilder, Butto
 
 export default {
     name: Events.GuildMemberAdd,
-    once: true,
+    once: false,
     async execute(member: GuildMember) {
         console.log(`${member.user.tag} joined ${member.guild.name}`);
         const channel = member.guild.channels.cache.get(process.env.SERVER_ID!) as TextChannel;
@@ -33,7 +33,7 @@ export default {
             const projectButton = new ButtonBuilder()
                 .setLabel("projects channel")
                 .setStyle(ButtonStyle.Link)
-                .setURL(`https://discord.com/channels/<${process.env.PROJECT_ID}`);
+                .setURL(`https://discord.com/channels/${process.env.PROJECT_ID}`);
 
             const row = new ActionRowBuilder<ButtonBuilder>()
                 .addComponents(

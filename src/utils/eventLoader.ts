@@ -12,14 +12,16 @@ export async function eventLoader(client: BotClient) {
     const eventFiles = readFiles(path.join(__dirname, "../events"));
 
     for (const file of eventFiles) {
-
         const event = await import(file);
-        if (event.default.once) {
-            console.log(`[eventLoader] Loaded one-time event: ${event.default.name}`);
-            client.once(event.default.name, event.default.execute);
-        } else {
-            console.log(`[eventLoader] Loaded event: ${event.default.name}`);
-            client.on(event.default.name, event.default.execute);
-        }
+        const eventDefinition = event.default;
+        const isOnce = typeof eventDefinition.once === "boolean"
+            ? eventDefinition.once
+            : typeof eventDefinition.on === "boolean"
+                ? !eventDefinition.on
+                : false;
+
+        console.log(`[eventLoader] Loaded event: ${eventDefinition.name} (${isOnce ? "once" : "on"})`);
+        const listener = isOnce ? client.once.bind(client) : client.on.bind(client);
+        listener(eventDefinition.name, eventDefinition.execute);
     }
 }

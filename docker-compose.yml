@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  gigatron-bot:
+    build: .
+    container_name: gigatron-bot
+    env_file:
+      - .env
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - .:/app:ro
+    working_dir: /app

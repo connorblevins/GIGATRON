@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import OpenAI from "openai";
 
 /** Initialize OpenAI client */
@@ -30,35 +30,55 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
     try {
         const response = await openai.images.generate({
-            model: "dall-e-2",
+            model: "gpt-image-1",
             prompt: prompt,
             n: 1,
             size: "1024x1024",
         });
 
-        const imageURL = response.data?.at(0)?.url;
+        const imageData = response.data?.at(0);
+        const imageURL = typeof imageData?.url === "string" ? imageData.url : undefined;
+        const imageBase64 = typeof imageData?.b64_json === "string" ? imageData.b64_json : undefined;
 
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setLabel(`Download`)
-                .setStyle(ButtonStyle.Link)
-                .setURL(`${imageURL}`)
-                .setEmoji('1101133529607327764')
-        );
+        if (!imageURL && !imageBase64) {
+            await interaction.editReply("Failed to generate an image. Please try again later.");
+            return;
+        }
 
         const resultEmbed = new EmbedBuilder()
-            .setTitle('Image Generated')
-            .addFields({ name: 'Prompt', value: prompt })
-            .setImage(imageURL!)
-            .setColor('#44a3e3')
+            .setTitle("Image Generated")
+            .addFields({ name: "Prompt", value: prompt })
+            .setColor("#44a3e3")
             .setFooter({
                 text: `Requested by ${interaction.user.username}`,
                 iconURL: interaction.user.displayAvatarURL(),
             });
 
+        const components = [];
+        const files = [];
+
+        if (imageURL) {
+            resultEmbed.setImage(imageURL);
+            components.push(
+                new ActionRowBuilder<ButtonBuilder>().addComponents(
+                    new ButtonBuilder()
+                        .setLabel("Download")
+                        .setStyle(ButtonStyle.Link)
+                        .setURL(imageURL)
+                        .setEmoji("1101133529607327764")
+                )
+            );
+        } else if (imageBase64) {
+            const buffer = Buffer.from(imageBase64, "base64");
+            const attachment = new AttachmentBuilder(buffer, { name: "generated-image.png" });
+            files.push(attachment);
+            resultEmbed.setImage("attachment://generated-image.png");
+        }
+
         await interaction.editReply({
             embeds: [resultEmbed],
-
+            components,
+            files,
         });
 
     } catch (error) {
