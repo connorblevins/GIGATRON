@@ -1,4 +1,5 @@
 import { Events, GuildMember, TextChannel, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuComponent } from "discord.js";
+import { db } from "../db";
 
 /** Event handler for when a new member joins the guild */
 
@@ -16,7 +17,7 @@ export default {
         try {
             const embed = new EmbedBuilder()
                 .setColor("NotQuiteBlack")
-                .setTitle(`WELCOME TO ${member.guild.name.toUpperCase}`)
+                .setTitle(`WELCOME TO ${member.guild.name.toUpperCase()}`)
                 .setDescription(`by being in this server you are guaranteed more money throughout your lifetime, gonna be swimming in that shit twin.
                 we do the same stuff any other discord server does. I would like to think what sets us apart from the rest is this cool ahh bot cuh.`)
                 .setThumbnail(member.user.displayAvatarURL({ size: 128 }))
@@ -30,18 +31,18 @@ export default {
                 .setStyle(ButtonStyle.Link)
                 .setURL("https://youtu.be/dQw4w9WgXcQ?si=fhKuO4I97AiXGldm")
 
-            const projectButton = new ButtonBuilder()
-                .setLabel("projects channel")
-                .setStyle(ButtonStyle.Link)
-                .setURL(`https://discord.com/channels/${process.env.PROJECT_ID}`);
-
             const row = new ActionRowBuilder<ButtonBuilder>()
                 .addComponents(
-                    gitButton,
-                    projectButton
+                    gitButton
                 )
 
             await channel?.send({ embeds: [embed], components: [row] });
+
+            await db.query(`INSERT INTO members (discord_id, guild_id, username, joined_at)
+                            VALUES ($1, $2, $3, $4)
+                            ON CONFLICT (discord_id, guild_id) DO UPDATE SET joined_at = $4, left_at = NULL`,
+                [member.user.id, member.guild.id, member.user.tag, new Date()]);
+
             console.log(`[memberAdd] Welcome message sent to ${channel.name}`);
         } catch (error) {
             console.error(`[memberAdd] Error sending welcome message: ${error}`);

@@ -1,12 +1,33 @@
-version: "3.9"
+#docker compose up -d
+#docker compose down -v
 services:
-  gigatron-bot:
+  bot:
     build: .
     container_name: gigatron-bot
-    env_file:
-      - .env
     restart: unless-stopped
-    network_mode: host
+    depends_on:
+      postgres:
+        condition: service_healthy  # Waits until the database is fully ready
     volumes:
-      - .:/app:ro
+      - .:/app
     working_dir: /app
+
+  postgres:
+    image: postgres:latest
+    container_name: gigatron-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${BACKEND_USER}
+      POSTGRES_PASSWORD: ${BACKEND_PASSWORD}
+      POSTGRES_DB: ${BACKEND_DB}
+    volumes:
+      - pgdata:${BACKEND_PATH}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-postgres}"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
+

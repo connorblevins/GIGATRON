@@ -30,3 +30,5 @@ export class BotClient extends Client {
         this.commands = new Collection<string, Command>();
     }
 }
+
+export const botClient = new BotClient();

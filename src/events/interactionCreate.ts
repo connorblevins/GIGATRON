@@ -1,4 +1,5 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, Guild, GuildChannel, GuildMember, Message, TextChannel, MessageFlags } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, EmbedBuilder, Guild, GuildChannel, GuildMember, Message, TextChannel, MessageFlags, type Interaction } from "discord.js";
+import type { BotClient } from "../client";
 
 /** Handles interaction creation events, specifically for chat input commands (slash commands) */
 
@@ -6,7 +7,7 @@ export default {
 
     name: "interactionCreate",
     once: false,
-    async execute(interaction: any) {
+    async execute(interaction: Interaction) {
 
         console.log("[interactionCreate] Event fired");
 
@@ -18,7 +19,7 @@ export default {
 
         console.log(`[interactionCreate] Command received: ${interaction.commandName}`);
 
-        const client = interaction.client;
+        const client = interaction.client as BotClient;
         const command = client.commands.get(interaction.commandName);
 
         if (!command) {

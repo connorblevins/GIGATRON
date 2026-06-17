@@ -7,7 +7,6 @@ import { readFiles } from "./folderReader";
  * Registers all slash commands with Discord using the REST API.
  * @returns Promise<void>
  */
-
 export const deployCommands = async () => {
 
     if (!process.env.DISCORD_BOT_TOKEN || !process.env.CLIENT_ID || !process.env.GUILD_ID) {
@@ -20,12 +19,13 @@ export const deployCommands = async () => {
     for (const file of commandFiles) {
 
         const imported = await import(file);
-        if (!imported?.data || typeof imported.data.toJSON !== 'function') {
 
+        if (!imported?.data || typeof imported.data.toJSON !== 'function') {
             console.warn(`Command in file ${file} is missing 'data' export or 'toJSON' method.`);
             continue;
         }
 
+        // MOVED HERE: Inside the loop, so it runs for every file
         commands.push(imported.data.toJSON());
     }
 
@@ -33,14 +33,12 @@ export const deployCommands = async () => {
 
     try {
         await rest.put(
-
-            Routes.applicationGuildCommands(process.env.CLIENT_ID!, process.env.GUILD_ID!),
+            Routes.applicationCommands(process.env.CLIENT_ID!),
             { body: commands },
         );
 
         console.log("Slash commands deployed!");
     } catch (error) {
-
         console.log(`There was an error: ${error}`)
     }
 };

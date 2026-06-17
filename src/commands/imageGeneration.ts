@@ -1,14 +1,11 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import OpenAI from "openai";
-
-/** Initialize OpenAI client */
-
-const openai = new OpenAI({ apiKey: process.env.OPEN_AI_KEY! });
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from "discord.js";
+import { generateImage } from "../services/imageService";
 
 /** Slash command to generate an AI image based on a user-provided prompt */
 
 export const data = new SlashCommandBuilder()
     .setName("image")
+    .setDefaultMemberPermissions(PermissionFlagsBits.SendMessages)
     .setDescription("Generate an AI image")
     .addStringOption(option =>
         option
@@ -29,16 +26,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     }
 
     try {
-        const response = await openai.images.generate({
-            model: "gpt-image-1",
-            prompt: prompt,
-            n: 1,
-            size: "1024x1024",
-        });
-
-        const imageData = response.data?.at(0);
-        const imageURL = typeof imageData?.url === "string" ? imageData.url : undefined;
-        const imageBase64 = typeof imageData?.b64_json === "string" ? imageData.b64_json : undefined;
+        const image = await generateImage(prompt.trim());
+        const imageURL = image.url;
+        const imageBase64 = image.data ? image.data.toString("base64") : undefined;
 
         if (!imageURL && !imageBase64) {
             await interaction.editReply("Failed to generate an image. Please try again later.");

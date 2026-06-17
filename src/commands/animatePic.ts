@@ -3,7 +3,7 @@ import type { BotClient } from "../client";
 
 /**
  * Slash command to animate the bot's avatar with a provided GIF image.
- * This command is restricted to bot owners.
+ * This command is restricted to the bot owner.
  */
 export const data = new SlashCommandBuilder()
     .setName("animate-avatar")
@@ -14,9 +14,9 @@ export const data = new SlashCommandBuilder()
             .setRequired(true))
 
 /**
- * Executes the command to animate the bot's avatar with a provided GIF image.
- * @param interaction - The interaction object from Discord.
- * @param client - The bot client instance.
+ * executes the command to animate the bot's avatar with a provided GIF image.
+ * @param interaction the interaction from Discord.
+ * @param client the bot client.
  * @returns Promise<void>
  */
 export async function execute(interaction: ChatInputCommandInteraction, client: BotClient) {

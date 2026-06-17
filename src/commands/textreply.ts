@@ -1,8 +1,9 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits } from "discord.js";
 
 /** Slash command that replies with "Giggity!" */
 
 export const data = new SlashCommandBuilder()
+    .setDefaultMemberPermissions(PermissionFlagsBits.SendMessages)
     .setName("giggity")
     .setDescription("Returns giggity!");
 
@@ -10,7 +11,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
     if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply(`Giggity!`);
+        await interaction.reply({ content: 'Giggity', ephemeral: true });
     }
 }
 
